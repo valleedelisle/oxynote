@@ -32,6 +32,7 @@ import {
 	LOG_BLOCK_NAME,
 	MERMAID_BLOCK_NAME,
 	METRIC_BLOCK_NAME,
+	TABLE_NAME,
 	TITLED_CODE_BLOCK_NAME,
 } from "../blocks/node-names"
 
@@ -59,6 +60,7 @@ export const DRAG_COMPOSITE_DRAG_NODES = new Set([
 	TaskItem.name,
 	ListItem.name,
 	Blockquote.name,
+	TABLE_NAME,
 ])
 
 // Node types whose children should have gap zones.
@@ -408,6 +410,7 @@ export const DRAGGABLE_NODE_TYPES = new Set([
 	METRIC_BLOCK_NAME,
 	LOG_BLOCK_NAME,
 	HorizontalRule.name,
+	TABLE_NAME,
 ])
 
 /**
@@ -441,6 +444,7 @@ export const DRAG_DISABLED_EXCEPT_RULES = new Map<string, Set<string>>([
 	],
 	[ParameterListItem.name, new Set([])],
 	[TITLED_CODE_BLOCK_NAME, new Set([])],
+	[TABLE_NAME, new Set([])],
 ])
 
 export function handlePositionByNodeType(

@@ -24,6 +24,9 @@ import {
 	SPLIT_DOCUMENTATION_LEFT_SIDE_NAME,
 	SPLIT_DOCUMENTATION_PARAMETER_LIST_NAME,
 	SPLIT_DOCUMENTATION_RIGHT_SIDE_NAME,
+	TABLE_CELL_NAME,
+	TABLE_NAME,
+	TABLE_ROW_NAME,
 } from "../blocks/node-names"
 import { FileBlock } from "../blocks/file"
 import { ImageBlock } from "../blocks/image"
@@ -81,6 +84,9 @@ const schema = new Schema({
 			group: "block",
 			content: "block+",
 		},
+		[TABLE_NAME]: { group: "block", content: "block+" },
+		[TABLE_ROW_NAME]: { group: "block", content: "block+" },
+		[TABLE_CELL_NAME]: { group: "block", content: "block+" },
 		text: { group: "inline" },
 	},
 })
@@ -108,6 +114,10 @@ const pmDoc = schema.nodeFromJSON({
 			block(SPLIT_DOCUMENTATION_PARAMETER_LIST_NAME, paragraph("left-param")),
 		),
 		block(SPLIT_DOCUMENTATION_RIGHT_SIDE_NAME, paragraph("right")),
+		block(
+			TABLE_NAME,
+			block(TABLE_ROW_NAME, block(TABLE_CELL_NAME, paragraph("cell"))),
+		),
 	],
 })
 
@@ -215,6 +225,7 @@ describe("allowSlashItemsByContext", () => {
 			name: "blocks items in a split documentation right side",
 			text: "right",
 		},
+		{ name: "blocks items inside a table cell", text: "cell" },
 	])("$name", ({ text }, { expect }) => {
 		expect(allowSlashItemsByContext(stateAt(text))).toBe(false)
 	})

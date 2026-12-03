@@ -9,6 +9,7 @@ import {
 	FILE_BLOCK_NAME,
 	IMAGE_BLOCK_NAME,
 	MERMAID_BLOCK_NAME,
+	TABLE_NAME,
 } from "../blocks/node-names"
 import { GRID_ITEM_NAMES } from "../blocks/grid/utils"
 import {
@@ -20,6 +21,7 @@ import {
 /** block types that use node views and need the decoration widget placed
  * outside the node (at `pos`) rather than inside (at `pos + 1`) */
 const NODE_VIEW_BLOCK_NAMES: ReadonlySet<string> = new Set([
+	TABLE_NAME,
 	CODE_BLOCK_NAME,
 	IMAGE_BLOCK_NAME,
 	FILE_BLOCK_NAME,

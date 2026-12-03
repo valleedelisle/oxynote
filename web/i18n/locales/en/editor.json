@@ -250,6 +250,10 @@
 					"title": "Mermaid Diagram",
 					"description": "Adds a Mermaid Diagram."
 				},
+				"table": {
+					"title": "Table",
+					"description": "Adds a Table."
+				},
 				"split-documentation": {
 					"title": "Split Documentation",
 					"description": "Adds a block with documentation on the left and code or metrics on the right."
@@ -561,6 +565,19 @@
 				"diagram": "Mermaid Diagram"
 			},
 			"bottom-action-trigger-label": "Add block"
+		},
+		"table": {
+			"column-menu": "Column actions",
+			"row-menu": "Row actions",
+			"insert-column-left": "Insert column left",
+			"insert-column-right": "Insert column right",
+			"insert-row-above": "Insert row above",
+			"insert-row-below": "Insert row below",
+			"align-left": "Align left",
+			"align-center": "Align center",
+			"align-right": "Align right",
+			"delete-column": "Delete column",
+			"delete-row": "Delete row"
 		},
 		"config-modal-utils": {
 			"data-source-label": "Data source",

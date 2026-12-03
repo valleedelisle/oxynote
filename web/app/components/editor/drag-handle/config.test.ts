@@ -35,6 +35,7 @@ import {
 	SPLIT_DOCUMENTATION_RIGHT_SIDE_NAME,
 	TITLED_CODE_BLOCK_NAME,
 	CALLOUT_BLOCK_NAME,
+	TABLE_NAME,
 } from "../blocks/node-names"
 
 type NodeName =
@@ -105,6 +106,7 @@ describe("DRAG_COMPOSITE_DRAG_NODES", () => {
 		{ typeName: "taskItem", expected: true },
 		{ typeName: "listItem", expected: true },
 		{ typeName: "blockquote", expected: true },
+		{ typeName: TABLE_NAME, expected: true },
 		{ typeName: "paragraph", expected: false },
 		{ typeName: BLOCK_GRID_NAME, expected: false },
 		{ typeName: LEGACY_METRIC_GRID_NAME, expected: false },
@@ -119,7 +121,7 @@ describe("DRAG_COMPOSITE_DRAG_NODES", () => {
 	it("absorbs both list item flavours so their children are not targets", ({
 		expect,
 	}) => {
-		expect([...DRAG_COMPOSITE_DRAG_NODES]).toHaveLength(8)
+		expect([...DRAG_COMPOSITE_DRAG_NODES]).toHaveLength(9)
 	})
 })
 
@@ -732,6 +734,7 @@ describe("DRAGGABLE_NODE_TYPES", () => {
 		{ typeName: METRIC_BLOCK_NAME, expected: true },
 		{ typeName: LOG_BLOCK_NAME, expected: true },
 		{ typeName: "horizontalRule", expected: true },
+		{ typeName: TABLE_NAME, expected: true },
 		{ typeName: "doc", expected: false },
 		{ typeName: "text", expected: false },
 		{ typeName: BLOCK_GRID_NAME, expected: false },
@@ -797,6 +800,7 @@ describe("DRAG_DISABLED_EXCEPT_RULES", () => {
 		{ typeName: "blockquote" },
 		{ typeName: SPLIT_DOCUMENTATION_PARAMETER_LIST_ITEM_NAME },
 		{ typeName: TITLED_CODE_BLOCK_NAME },
+		{ typeName: TABLE_NAME },
 	])(
 		"disables every descendant of $typeName with an empty exception set",
 		({ typeName }, { expect }) => {

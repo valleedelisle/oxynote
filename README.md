@@ -212,10 +212,11 @@ nobody else's.
 </picture>
 
 Type `/` for the block menu: headings, lists, checklists, code, callouts,
-images, files, Figma embeds, Mermaid diagrams, Stripe-style API docs, live
-metrics and live logs. Markdown shortcuts such as `##` work as you type. Two go
-further: `%%` adds a live metric chart, and `||` starts an API doc with the
-fields on one side and an example request on the other.
+tables, images, files, Figma embeds, Mermaid diagrams, Stripe-style API docs,
+live metrics and live logs. Markdown shortcuts such as `##` work as you type,
+and a Markdown table row such as `| Name | Port |` becomes a table when you
+press Enter. Two go further: `%%` adds a live metric chart, and `||` starts an
+API doc with the fields on one side and an example request on the other.
 
 ### Search
 

@@ -17,6 +17,7 @@ import type { HocuspocusProvider } from "@hocuspocus/provider"
 import type { Editor } from "@tiptap/core"
 import { TextSelection } from "@tiptap/pm/state"
 import TextBubbleMenu from "./TextBubbleMenu.vue"
+import TableHandles from "./blocks/table/TableHandles.vue"
 import LinkBubbleMenu from "./link/LinkBubbleMenu.vue"
 import BlockHandle from "./drag-handle/BlockHandle.vue"
 import {
@@ -404,6 +405,7 @@ function setTextCommentIndicatorHoverChange(
 				:editor="contentEditor"
 				:container="containerElem"
 			/>
+			<TableHandles :editor="contentEditor" :container="containerElem" />
 			<BlockHandle
 				:active-branch-hooks="activeBranchHooks"
 				:editor="contentEditor"

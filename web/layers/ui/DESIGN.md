@@ -380,6 +380,10 @@ Skeletons are `rounded-md bg-primary/10` with a pulse.
 - Code block: `rounded-lg bg-muted`, monospace 13–14px, no border. With a
   title: a `muted-highlight` title bar, and the whole block gains a
   hairline.
+- Table: hairline cell borders, a `bg-muted` semibold header row, 14px
+  text. A table wider than the page scrolls sideways inside its block. The
+  cursor's row and column get small `rounded-md` handles on their edge
+  that open the row and column menus.
 - Hook notice: `rounded-md` tinted box (section 3.4), 12px text, 14px
   status icon, optional full-width action footer divided by a top border.
 - Diff: added and removed blocks get a `rounded-md` translucent green or

@@ -16,6 +16,10 @@ export const ROOT_ONLY_BLOCK_GROUP = "rootOnlyBlock"
 export const IMAGE_BLOCK_NAME = "imageBlock"
 export const FILE_BLOCK_NAME = "fileBlock"
 export const CALLOUT_BLOCK_NAME = "calloutBlock"
+export const TABLE_NAME = "table"
+export const TABLE_ROW_NAME = "tableRow"
+export const TABLE_HEADER_NAME = "tableHeader"
+export const TABLE_CELL_NAME = "tableCell"
 
 export const MERMAID_BLOCK_NAME = "mermaidBlock"
 

@@ -49,6 +49,12 @@ import { LinkMark } from "./link/link-mark"
 import { defaultContentPlaceholder } from "./placeholder"
 import { MermaidBlock } from "./blocks/mermaid"
 import { FigmaBlock } from "./blocks/figma"
+import {
+	TableBlock,
+	TableCellBlock,
+	TableHeaderBlock,
+	TableRowBlock,
+} from "./blocks/table"
 
 /**
  * UniqueID extension with DOM id attribute rendering.
@@ -136,6 +142,10 @@ const nodeExtensions: Extensions = [
 	ParameterListItemHeader,
 	ParameterListItemHeaderType,
 	ParameterListItemHeaderTitle,
+	TableBlock,
+	TableRowBlock,
+	TableHeaderBlock,
+	TableCellBlock,
 ]
 
 export function contentExtensionsWithIDs(

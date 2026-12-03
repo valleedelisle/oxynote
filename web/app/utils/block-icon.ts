@@ -20,6 +20,7 @@ export const BLOCK_ICONS = {
 	splitDocumentation: "lucide:square-split-horizontal",
 	metricBlock: "lucide:chart-line",
 	logBlock: "mingcute:terminal-box-line",
+	table: "mingcute:table-line",
 } as const
 
 export const HEADING_LEVEL_ICONS = {

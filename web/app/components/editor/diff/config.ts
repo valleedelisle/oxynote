@@ -12,6 +12,10 @@ import {
 	SPLIT_DOCUMENTATION_PARAMETER_LIST_NAME,
 	SPLIT_DOCUMENTATION_PARAMETER_LIST_ITEM_NAME,
 	SPLIT_DOCUMENTATION_PARAMETER_LIST_ITEM_HEADER_NAME,
+	TABLE_NAME,
+	TABLE_ROW_NAME,
+	TABLE_HEADER_NAME,
+	TABLE_CELL_NAME,
 } from "~/components/editor/blocks/node-names"
 import Paragraph from "@tiptap/extension-paragraph"
 import { COMMENT_MARK_NAME } from "~/components/editor/mark-names"
@@ -58,6 +62,10 @@ export const DEFAULT_MERGE_OPTIONS: MergeOptions = {
 		SPLIT_DOCUMENTATION_PARAMETER_LIST_ITEM_HEADER_NAME,
 		ListItem.name,
 		TaskItem.name,
+		TABLE_NAME,
+		TABLE_ROW_NAME,
+		TABLE_HEADER_NAME,
+		TABLE_CELL_NAME,
 	],
 	transparentTypes: [
 		BLOCK_GRID_NAME,

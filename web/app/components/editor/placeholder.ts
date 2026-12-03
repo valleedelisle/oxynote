@@ -21,6 +21,8 @@ import {
 	CODE_BLOCK_NAME,
 	CODE_BLOCK_TITLE_NAME,
 	MERMAID_BLOCK_NAME,
+	TABLE_CELL_NAME,
+	TABLE_HEADER_NAME,
 } from "./blocks/node-names"
 
 export const placeholderEmptyNodeClass = cn(
@@ -80,6 +82,16 @@ export function defaultContentPlaceholder(
 
 							return t("editor.placeholders.content.heading")
 						case Paragraph.name:
+							// a cell offers no slash menu, so it shows no hint
+							if (
+								isNodeInsideTiptapNode(editor.state, pos, [
+									TABLE_CELL_NAME,
+									TABLE_HEADER_NAME,
+								])
+							) {
+								return ""
+							}
+
 							if (
 								isNodeInsideTiptapNode(editor.state, pos, [
 									ParameterListItem.name,
@@ -303,7 +315,10 @@ const DynamicPlaceholder = Extension.create<DynamicPlaceholderOptions>({
 
 						doc.descendants((node, pos, parent) => {
 							const hasAnchor = anchor >= pos && anchor <= pos + node.nodeSize
-							const isEmpty = !node.isLeaf && isNodeEmpty(node)
+							// a table's rows and cells lay out as table parts, so a
+							// placeholder's pseudo-element on one would add a cell
+							const isEmpty =
+								!node.isLeaf && !node.type.spec.tableRole && isNodeEmpty(node)
 
 							const showAny = this.options.showOnlyNodes === "any"
 							const showSelectedNodes =

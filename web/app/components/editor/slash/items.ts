@@ -25,11 +25,13 @@ import {
 	LOG_BLOCK_NAME,
 	METRIC_BLOCK_NAME,
 	MERMAID_BLOCK_NAME,
+	TABLE_NAME,
 } from "../blocks/node-names"
 import { CodeBlock } from "../blocks/code-block"
 import HorizontalRule from "@tiptap/extension-horizontal-rule"
 import { MermaidBlock } from "../blocks/mermaid"
 import { FigmaBlock } from "../blocks/figma"
+import { insertTable } from "../blocks/table"
 
 export enum CommandGroup {
 	Text = "text",
@@ -111,6 +113,7 @@ function whitelistSlashItemsByContext(state: EditorState): string[] {
 			BulletList.name,
 			OrderedList.name,
 			TaskList.name,
+			TABLE_NAME,
 		])
 	) {
 		return []
@@ -372,6 +375,16 @@ export const allItems: CommandItem[] = [
 			tr.setSelection(TextSelection.near(tr.doc.resolve(paragraphStart + 2)))
 
 			view.dispatch(tr)
+		},
+	},
+	{
+		titleI18nKey: "editor.slash-commands.items.table.title",
+		descriptionI18nKey: "editor.slash-commands.items.table.description",
+		nodeType: TABLE_NAME,
+		icon: BLOCK_ICONS.table,
+		group: CommandGroup.BasicBlock,
+		command: ({ editor, range }: CommandData) => {
+			insertTable(editor, range)
 		},
 	},
 	{

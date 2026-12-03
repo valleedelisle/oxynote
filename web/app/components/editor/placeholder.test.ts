@@ -9,6 +9,9 @@ import {
 	CODE_BLOCK_NAME,
 	CODE_BLOCK_TITLE_NAME,
 	MERMAID_BLOCK_NAME,
+	TABLE_CELL_NAME,
+	TABLE_NAME,
+	TABLE_ROW_NAME,
 } from "./blocks/node-names"
 import { SplitDocumentationLeftSide } from "./blocks/split-documentation"
 import {
@@ -43,6 +46,9 @@ const schema = new Schema({
 		[CalloutBlock.name]: { group: "block", content: "block+" },
 		[SplitDocumentationLeftSide.name]: { group: "block", content: "block+" },
 		[ParameterListItem.name]: { group: "block", content: "block+" },
+		[TABLE_NAME]: { group: "block", content: "block+", tableRole: "table" },
+		[TABLE_ROW_NAME]: { content: "block+", tableRole: "row" },
+		[TABLE_CELL_NAME]: { content: "paragraph", tableRole: "cell" },
 		text: { group: "inline" },
 	},
 })
@@ -356,6 +362,19 @@ describe("defaultContentPlaceholder", () => {
 			expected: "",
 		},
 		{
+			name: "returns an empty string for a paragraph in a table cell",
+			make: () =>
+				block(
+					"doc",
+					block(
+						TABLE_NAME,
+						block(TABLE_ROW_NAME, block(TABLE_CELL_NAME, block("paragraph"))),
+					),
+				),
+			pos: 3,
+			expected: "",
+		},
+		{
 			name: "returns an empty string for unhandled node types",
 			make: () => block("doc", block(CalloutBlock.name, block("paragraph"))),
 			pos: 0,
@@ -415,6 +434,28 @@ describe("defaultContentPlaceholder", () => {
 				class: placeholderEmptyNodeClass,
 				placeholder: "editor.placeholders.content.paragraph",
 			},
+		])
+	})
+
+	it("decorates only the paragraph of an empty table cell under the anchor", ({
+		expect,
+	}) => {
+		// the table, its row and its cell are empty too, but a table part
+		// lays out as a cell, so a pseudo-element on one would add a cell
+		const doc = block(
+			"doc",
+			block(
+				TABLE_NAME,
+				block(TABLE_ROW_NAME, block(TABLE_CELL_NAME, block("paragraph"))),
+			),
+		)
+		const set = decorationsOf(
+			defaultContentPlaceholder(t, false),
+			stateWithAnchor(doc, 4),
+		)
+
+		expect(shape(set)).toEqual([
+			{ from: 3, to: 5, class: placeholderEmptyNodeClass, placeholder: "" },
 		])
 	})
 

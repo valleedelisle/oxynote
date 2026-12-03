@@ -39,6 +39,7 @@ export default defineNuxtConfig({
 				"@tiptap/core",
 				"@tiptap/extension-file-handler",
 				"@tiptap/extension-list",
+				"@tiptap/extension-table",
 				"@tiptap/vue-3",
 				"better-auth/client/plugins",
 				"better-auth/vue",

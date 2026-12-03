@@ -174,6 +174,7 @@ export default defineConfig({
 						"@tiptap/pm/state",
 						"@tiptap/extension-link",
 						"@tiptap/extension-list",
+						"@tiptap/extension-table",
 						"safe-stable-stringify",
 						"fast-deep-equal",
 						"@tiptap/extension-document",
