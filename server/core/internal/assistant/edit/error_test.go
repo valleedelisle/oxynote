@@ -55,6 +55,10 @@ func Test_OpError_describe(t *testing.T) {
 			Msg:    "blockGrid is not allowed there in blockquote, which takes paragraph at that point.",
 			Result: "<grid> is not allowed there in <blockquote>, which takes <p> at that point. A <grid> goes only at the top level of the document.",
 		},
+		"Table in a callout is told where it goes": {
+			Msg:    "table is not allowed there in calloutBlock, which takes paragraph at that point.",
+			Result: "<table> is not allowed there in <callout>, which takes <p> at that point. A <table> goes at the top level, in a <blockquote> or after a list entry's text.",
+		},
 		"Node type without an element named by the element holding it": {
 			Msg:    "codeBlockTitle would end without text in nrk_7bSz-mJp",
 			Result: "a titled <pre>'s title would end without text in nrk_7bSz-mJp",

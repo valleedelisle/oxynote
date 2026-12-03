@@ -67,6 +67,10 @@ const (
 	// AttrStart is the number an ordered list counts from.
 	AttrStart = "start"
 
+	// AttrAlign is the alignment of a table cell's text: left, center
+	// or right, or unset.
+	AttrAlign = "align"
+
 	// AttrDataSourceID is the data source a metric or log block queries.
 	AttrDataSourceID = "dataSourceId"
 

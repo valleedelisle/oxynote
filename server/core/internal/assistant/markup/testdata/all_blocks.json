@@ -647,6 +647,181 @@
    ]
   },
   {
+   "type": "table",
+   "attrs": {
+    "uid": "tb1",
+    "nodeCommentId": "nc-tb1"
+   },
+   "content": [
+    {
+     "type": "tableRow",
+     "attrs": {
+      "uid": "tbr0"
+     },
+     "content": [
+      {
+       "type": "tableHeader",
+       "attrs": {
+        "uid": "tbh0",
+        "colspan": 1,
+        "rowspan": 1
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbh0p"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "Exporter"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableHeader",
+       "attrs": {
+        "uid": "tbh1",
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "right"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbh1p"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "Port"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tableRow",
+     "attrs": {
+      "uid": "tbr1"
+     },
+     "content": [
+      {
+       "type": "tableCell",
+       "attrs": {
+        "uid": "tbc0",
+        "colspan": 1,
+        "rowspan": 1
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbc0p"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "node_exporter",
+           "marks": [
+            {
+             "type": "code"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "uid": "tbc1",
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "right"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbc1p"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "9100",
+           "marks": [
+            {
+             "type": "comment",
+             "attrs": {
+              "commentId": "c9"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tableRow",
+     "attrs": {
+      "uid": "tbr2"
+     },
+     "content": [
+      {
+       "type": "tableCell",
+       "attrs": {
+        "uid": "tbc2",
+        "colspan": 1,
+        "rowspan": 1
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbc2p"
+         }
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "uid": "tbc3",
+        "colspan": 1,
+        "rowspan": 1,
+        "align": "right"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "uid": "tbc3p"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "9115"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "type": "mysteryBlock",
    "attrs": {
     "uid": "u1"

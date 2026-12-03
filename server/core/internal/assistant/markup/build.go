@@ -22,6 +22,9 @@ const _defaultCalloutIcon = "lucide:text"
 // of which is one operation for the realtime service.
 const _maxBlocks = 500
 
+// _alignments are the values a header cell's align takes.
+var _alignments = []string{"left", "center", "right"}
+
 // _containers are the elements that only hold blocks, each with the
 // node it writes and the elements it holds, if it holds only some.
 var _containers = map[string]struct {
@@ -179,6 +182,10 @@ func (b *builder) build(n node, stored document.Block) (document.Block, error) {
 		return b.buildSplitDoc(n, stored)
 	case _elemParams:
 		return b.buildParams(n, stored)
+	case _elemTable:
+		return b.buildTable(n, stored)
+	case _elemRow, _elemHeaderCell, _elemBodyCell, _elemTableHead, _elemTableBody:
+		return document.Block{}, fmt.Errorf("line %d: <%s> belongs inside a <%s>; to change one, send the whole <%s> to replace_blocks", n.line, n.name, _elemTable, _elemTable)
 	case _elemFile, _elemUnsupported:
 		// neither can be written: an uploaded file or a node this model
 		// does not know is only ever kept as it is, by its own element.
@@ -433,6 +440,175 @@ func buildParam(n node, stored document.Block) (document.Block, error) {
 		}),
 		newBlock(document.BlockNodeParagraph, storedDescription, description),
 	}), nil
+}
+
+// buildTable builds a table. Its first row holds <th> header cells and
+// every other row as many <td> body cells. A body cell takes the
+// alignment of the header cell at the top of its column, as in Markdown.
+func (b *builder) buildTable(n node, stored document.Block) (document.Block, error) {
+	rows, err := tableRows(n)
+	if err != nil {
+		return document.Block{}, err
+	}
+
+	if len(rows) == 0 {
+		return document.Block{}, fmt.Errorf("line %d: <table> holds a <tr> of <th> header cells, then any number of <tr> of <td> cells", n.line)
+	}
+
+	content := make([]document.Block, 0, len(rows))
+
+	for i, r := range rows {
+		storedRow, err := b.replaced(r)
+		if err != nil {
+			return document.Block{}, err
+		}
+
+		row, err := b.buildRow(r, storedRow, i == 0)
+		if err != nil {
+			return document.Block{}, err
+		}
+
+		if i > 0 && len(row.Content) != len(content[0].Content) {
+			return document.Block{}, fmt.Errorf("line %d: a <tr> holds as many cells as the header row, %d, not %d", r.line, len(content[0].Content), len(row.Content))
+		}
+
+		content = append(content, keepIfUnchanged(storedRow, row))
+	}
+
+	return newBlock(document.BlockNodeTable, stored, alignColumns(content)), nil
+}
+
+// tableRows returns the <tr> elements of a table, reading through the
+// <thead> and <tbody> an HTML table groups them in.
+func tableRows(n node) ([]node, error) {
+	elems, err := elements(n.children, "<"+n.name+">", "a <"+_elemRow+">")
+	if err != nil {
+		return nil, err
+	}
+
+	var rows []node
+
+	for _, e := range elems {
+		switch e.name {
+		case _elemRow:
+			rows = append(rows, e)
+		case _elemTableHead, _elemTableBody:
+			inner, err := tableRows(e)
+			if err != nil {
+				return nil, err
+			}
+
+			rows = append(rows, inner...)
+		default:
+			return nil, fmt.Errorf("line %d: <%s> holds only <%s>, not <%s>", e.line, n.name, _elemRow, e.name)
+		}
+	}
+
+	return rows, nil
+}
+
+// buildRow builds one table row: <th> header cells when it is the first
+// row, <td> body cells otherwise.
+func (b *builder) buildRow(n node, stored document.Block, header bool) (document.Block, error) {
+	name, typ, role := _elemBodyCell, document.BlockNodeTableCell, "only the first <tr> holds <th>, so this one"
+	if header {
+		name, typ, role = _elemHeaderCell, document.BlockNodeTableHeader, "the first <tr> is the header row, so it"
+	}
+
+	cells, err := elements(n.children, "<"+_elemRow+">", "a <"+name+">")
+	if err != nil {
+		return document.Block{}, err
+	}
+
+	if len(cells) == 0 {
+		return document.Block{}, fmt.Errorf("line %d: a <%s> holds at least one <%s>", n.line, _elemRow, name)
+	}
+
+	content := make([]document.Block, 0, len(cells))
+
+	for _, c := range cells {
+		if c.name != name {
+			return document.Block{}, fmt.Errorf("line %d: %s holds <%s>, not <%s>", c.line, role, name, c.name)
+		}
+
+		storedCell, err := b.replaced(c)
+		if err != nil {
+			return document.Block{}, err
+		}
+
+		cell, err := buildCell(c, typ, storedCell)
+		if err != nil {
+			return document.Block{}, err
+		}
+
+		content = append(content, keepIfUnchanged(storedCell, cell))
+	}
+
+	return newBlock(document.BlockNodeTableRow, stored, content), nil
+}
+
+// buildCell builds one table cell around the paragraph that holds its
+// text. A header cell carries its column's alignment. A body cell gets
+// it from alignColumns.
+func buildCell(n node, typ document.BlockNodeType, stored document.Block) (document.Block, error) {
+	align := n.attrs[document.AttrAlign]
+
+	if align != "" && typ == document.BlockNodeTableCell {
+		return document.Block{}, fmt.Errorf("line %d: a <%s> takes the alignment of the <%s> at the top of its column; set align there", n.line, _elemBodyCell, _elemHeaderCell)
+	}
+
+	if align != "" && !slices.Contains(_alignments, align) {
+		return document.Block{}, fmt.Errorf("line %d: align is %s, not %q", n.line, strings.Join(_alignments, ", "), align)
+	}
+
+	storedParagraph := stored.FirstChild(document.BlockNodeParagraph)
+
+	text, err := inline(n.children, storedParagraph.Content)
+	if err != nil {
+		return document.Block{}, err
+	}
+
+	blk := newBlock(typ, stored, []document.Block{newBlock(document.BlockNodeParagraph, storedParagraph, text)})
+
+	if align != "" {
+		blk.Attrs[document.AttrAlign] = align
+	}
+
+	return blk, nil
+}
+
+// alignColumns gives every body cell the alignment of the header cell at
+// the top of its column. A body cell does not show its alignment, so one
+// kept as stored may still hold its column's former one. Kept blocks are
+// shared with the stored document, so a changed one is a copy.
+func alignColumns(rows []document.Block) []document.Block {
+	out := slices.Clone(rows)
+	header := out[0].Content
+
+	for i := 1; i < len(out); i++ {
+		var cells []document.Block
+
+		for j, cell := range out[i].Content {
+			want := header[j].Attrs[document.AttrAlign]
+			if cell.Attrs[document.AttrAlign] == want {
+				continue
+			}
+
+			if cells == nil {
+				cells = slices.Clone(out[i].Content)
+			}
+
+			cell.Attrs = maps.Clone(cell.Attrs)
+			cell.Attrs[document.AttrAlign] = want
+			cells[j] = cell
+		}
+
+		if cells != nil {
+			out[i].Content = cells
+		}
+	}
+
+	return out
 }
 
 // buildMetrics builds a metric block from its JSON attributes.

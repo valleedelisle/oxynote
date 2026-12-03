@@ -135,6 +135,22 @@ const (
 	// BlockNodeParamListItemType is the parameter-type cell of
 	// a parameter row. Macro-internal.
 	BlockNodeParamListItemType BlockNodeType = "splitDocumentationParameterListItemHeaderType"
+
+	// BlockNodeTable holds tableRow children: the first holds the
+	// header cells and every other one body cells, as many as the
+	// header has.
+	BlockNodeTable BlockNodeType = "table"
+
+	// BlockNodeTableRow is one row of a table.
+	BlockNodeTableRow BlockNodeType = "tableRow"
+
+	// BlockNodeTableHeader is a cell of a table's header row. It holds
+	// one paragraph and carries its column's alignment.
+	BlockNodeTableHeader BlockNodeType = "tableHeader"
+
+	// BlockNodeTableCell is a cell of a table's body row. It holds one
+	// paragraph and carries the alignment of its column's header cell.
+	BlockNodeTableCell BlockNodeType = "tableCell"
 )
 
 // IsGrid reports whether the type is a grid, under its current name or

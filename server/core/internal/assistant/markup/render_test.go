@@ -210,6 +210,32 @@ func Test_renderer_param(t *testing.T) {
 	assert.Equal(t, "<param id=\"pi1\" name=\"email\" type=\"string\">The <b>user</b> email</param>\n", Render([]document.Block{row}))
 }
 
+func Test_renderer_tableCell(t *testing.T) {
+	t.Parallel()
+
+	root := loadFixture(t, "all_blocks")
+
+	cc := map[string]struct {
+		UID    string
+		Result string
+	}{
+		"Header cell shows its alignment":                        {UID: "tbh1", Result: "<th id=\"tbh1\" align=\"right\">Port</th>\n"},
+		"Body cell hides the alignment it takes from its header": {UID: "tbc1", Result: "<td id=\"tbc1\">9100</td>\n"},
+		"Empty cell": {UID: "tbc2", Result: "<td id=\"tbc2\"></td>\n"},
+	}
+
+	for cn, c := range cc {
+		t.Run(cn, func(t *testing.T) {
+			t.Parallel()
+
+			cell, ok := root.FindByUID(c.UID)
+			require.True(t, ok)
+
+			assert.Equal(t, c.Result, Render([]document.Block{cell}))
+		})
+	}
+}
+
 func Test_attr_text(t *testing.T) {
 	t.Parallel()
 

@@ -48,4 +48,18 @@
     <mermaid id="m2">graph LR; X-->Y;</mermaid>
   </right>
 </split_doc>
+<table id="tb1">
+  <tr id="tbr0">
+    <th id="tbh0">Exporter</th>
+    <th id="tbh1" align="right">Port</th>
+  </tr>
+  <tr id="tbr1">
+    <td id="tbc0"><code>node_exporter</code></td>
+    <td id="tbc1">9100</td>
+  </tr>
+  <tr id="tbr2">
+    <td id="tbc2"></td>
+    <td id="tbc3">9115</td>
+  </tr>
+</table>
 <unsupported id="u1" type="mysteryBlock"/>

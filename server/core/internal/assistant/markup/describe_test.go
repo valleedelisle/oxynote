@@ -16,6 +16,8 @@ func Test_DescribeNode(t *testing.T) {
 	assert.Equal(t, "<grid>", DescribeNode(document.BlockNodeBlockGrid))
 	assert.Equal(t, "<grid>", DescribeNode(document.BlockNodeMetricGrid))
 	assert.Equal(t, "<logs>", DescribeNode(document.BlockNodeLogBlock))
+	assert.Equal(t, "<table>", DescribeNode(document.BlockNodeTable))
+	assert.Equal(t, "<td>", DescribeNode(document.BlockNodeTableCell))
 	assert.Equal(t, "mystery", DescribeNode("mystery"))
 }
 
@@ -39,6 +41,10 @@ func Test_Readable(t *testing.T) {
 		"Param cell reads the params":         {UID: "pity", Expected: "pl1", Found: true},
 		"Param description reads the params":  {UID: "pip", Expected: "pl1", Found: true},
 		"Params header reads the params":      {UID: "plh", Expected: "pl1", Found: true},
+		"Table named by its id":               {UID: "tb1", Expected: "tb1", Found: true},
+		"Table row reads the table":           {UID: "tbr1", Expected: "tb1", Found: true},
+		"Table cell reads the table":          {UID: "tbh1", Expected: "tb1", Found: true},
+		"Cell text reads the table":           {UID: "tbc1p", Expected: "tb1", Found: true},
 		"Id the document does not hold":       {UID: "nope"},
 	}
 

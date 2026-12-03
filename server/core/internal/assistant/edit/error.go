@@ -23,6 +23,7 @@ var _placementHints = map[document.BlockNodeType]string{
 	document.BlockNodeMetricBlock:     "A <metrics> goes only in <grid> or a <split_doc>'s <right>.",
 	document.BlockNodeLogBlock:        "A <logs> goes only in <grid>.",
 	document.BlockNodeBlockGrid:       "A <grid> goes only at the top level of the document.",
+	document.BlockNodeTable:           "A <table> goes at the top level, in a <blockquote> or after a list entry's text.",
 }
 
 // OpError describes one operation's failure on the Node side.

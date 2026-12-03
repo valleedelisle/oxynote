@@ -20,6 +20,15 @@ var _plainContainers = map[document.BlockNodeType]string{
 	document.BlockNodeBlockGrid:  _elemGrid,
 	// legacy: documents may still hold metricGrid.
 	document.BlockNodeMetricGrid: _elemGrid,
+	document.BlockNodeTable:      _elemTable,
+	document.BlockNodeTableRow:   _elemRow,
+}
+
+// _bareContainers names the elements of the parts that hold blocks and
+// show no id, since nothing addresses them on their own.
+var _bareContainers = map[document.BlockNodeType]string{
+	document.BlockNodeSplitDocLeft:  _elemLeft,
+	document.BlockNodeSplitDocRight: _elemRight,
 }
 
 // _textEscaper escapes the characters that would start markup in text.
@@ -69,6 +78,12 @@ type renderer struct {
 func (r *renderer) block(b document.Block, depth int) {
 	if name, ok := _plainContainers[b.Type]; ok {
 		r.container(name, r.startTag(name, b), b.Content, depth)
+
+		return
+	}
+
+	if name, ok := _bareContainers[b.Type]; ok {
+		r.container(name, "<"+name+">", b.Content, depth)
 
 		return
 	}
@@ -131,10 +146,6 @@ func (r *renderer) block(b document.Block, depth int) {
 		r.raw(depth, r.startTag(_elemLogs, b, r.cellAttrs()...), _elemLogs, attrsJSON(b))
 	case document.BlockNodeSplitDoc:
 		r.container(_elemSplitDoc, r.startTag(_elemSplitDoc, b, blockAttr(b, document.AttrInversed)), b.Content, depth)
-	case document.BlockNodeSplitDocLeft:
-		r.container(_elemLeft, "<"+_elemLeft+">", b.Content, depth)
-	case document.BlockNodeSplitDocRight:
-		r.container(_elemRight, "<"+_elemRight+">", b.Content, depth)
 	case document.BlockNodeParamList:
 		header := attr{key: _attrHeader, value: b.FirstChild(document.BlockNodeParamListHeader).PlainText()}
 		r.container(_elemParams, r.startTag(_elemParams, b, header), b.Content, depth)
@@ -142,6 +153,8 @@ func (r *renderer) block(b document.Block, depth int) {
 		// its text is the params' header attribute.
 	case document.BlockNodeParamListItem:
 		r.param(b, depth)
+	case document.BlockNodeTableHeader, document.BlockNodeTableCell:
+		r.tableCell(b, depth)
 	default:
 		r.line(depth, r.emptyTag(_elemUnsupported, b, attr{key: _attrType, value: string(b.Type)}))
 	}
@@ -228,6 +241,21 @@ func (r *renderer) param(row document.Block, depth int) {
 	description := row.FirstChild(document.BlockNodeParagraph).Content
 
 	r.line(depth, r.startTag(_elemParam, row, name, typ)+renderInline(description)+endTag(_elemParam))
+}
+
+// tableCell writes one table cell with the text of its paragraph. A
+// header cell shows its column's alignment. A body cell takes the one of
+// the header cell at the top of its column, so it shows none.
+func (r *renderer) tableCell(b document.Block, depth int) {
+	text := renderInline(b.FirstChild(document.BlockNodeParagraph).Content)
+
+	if b.Type == document.BlockNodeTableHeader {
+		r.line(depth, r.startTag(_elemHeaderCell, b, blockAttr(b, document.AttrAlign))+text+endTag(_elemHeaderCell))
+
+		return
+	}
+
+	r.line(depth, r.startTag(_elemBodyCell, b)+text+endTag(_elemBodyCell))
 }
 
 // attrsJSON returns a metric or log block's attributes as JSON, leaving

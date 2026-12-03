@@ -37,6 +37,16 @@ const (
 	_elemRight      = "right"
 	_elemParams     = "params"
 	_elemParam      = "param"
+	_elemTable      = "table"
+	_elemRow        = "tr"
+	_elemHeaderCell = "th"
+	_elemBodyCell   = "td"
+
+	// _elemTableHead and _elemTableBody group a table's rows in HTML.
+	// The model may write them out of habit, so they are read and
+	// dropped, and never rendered.
+	_elemTableHead = "thead"
+	_elemTableBody = "tbody"
 
 	// _elemUnsupported stands in for a node type this package does not
 	// know, so a document holding one still reads. It can be kept but not

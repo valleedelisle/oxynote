@@ -337,6 +337,81 @@ func Test_Build(t *testing.T) {
 				assert.NotContains(t, got[0].Content[3].Attrs, document.AttrWidePosX)
 			},
 		},
+		"Table keeps the uids of its rows, cells and their paragraphs": {
+			Markup: edit("tb1", ">9115<", ">9116<"),
+			Stored: root,
+			Check: func(t *testing.T, got []document.Block) {
+				t.Helper()
+
+				cell := got[0].Content[2].Content[1]
+
+				assert.Equal(t, []string{"tbr0", "tbr1", "tbr2"}, uids(got[0].Content...))
+				assert.Equal(t, []string{"tbc2", "tbc3"}, uids(got[0].Content[2].Content...))
+				assert.Equal(t, []string{"tbc3p"}, uids(cell.Content...))
+				assert.Equal(t, "9116", cell.Content[0].Content[0].Text)
+				assert.Equal(t, "right", cell.Attrs[document.AttrAlign])
+				assert.Equal(t, "nc-tb1", got[0].Attrs[document.AttrCommentID])
+			},
+		},
+		"Unchanged table row stays as stored": {
+			Markup: edit("tb1", ">9115<", ">9116<"),
+			Stored: root,
+			Check: func(t *testing.T, got []document.Block) {
+				t.Helper()
+
+				row, ok := root.FindByUID("tbr1")
+				require.True(t, ok)
+
+				assert.Equal(t, row, got[0].Content[1])
+			},
+		},
+		"Header alignment reaches the body cells of its column": {
+			Markup: edit("tb1", `<th id="tbh0">`, `<th id="tbh0" align="center">`),
+			Stored: root,
+			Check: func(t *testing.T, got []document.Block) {
+				t.Helper()
+
+				stored, ok := root.FindByUID("tbc0")
+				require.True(t, ok)
+
+				assert.Equal(t, "center", got[0].Content[0].Content[0].Attrs[document.AttrAlign])
+				assert.Equal(t, "center", got[0].Content[1].Content[0].Attrs[document.AttrAlign])
+				assert.Equal(t, "center", got[0].Content[2].Content[0].Attrs[document.AttrAlign])
+				assert.Equal(t, "right", got[0].Content[1].Content[1].Attrs[document.AttrAlign])
+				assert.NotContains(t, stored.Attrs, document.AttrAlign)
+			},
+		},
+		"Header alignment removed clears it from its column": {
+			Markup: edit("tb1", ` align="right"`, ""),
+			Stored: root,
+			Check: func(t *testing.T, got []document.Block) {
+				t.Helper()
+
+				assert.Nil(t, got[0].Content[0].Content[1].Attrs[document.AttrAlign])
+				assert.Nil(t, got[0].Content[1].Content[1].Attrs[document.AttrAlign])
+				assert.Nil(t, got[0].Content[2].Content[1].Attrs[document.AttrAlign])
+			},
+		},
+		"New table cells take the alignment of their header cell": {
+			Markup: `<table><tr><th align="right">Port</th><th>Notes</th></tr><tr><td>9100</td><td>Host</td></tr></table>`,
+			Check: func(t *testing.T, got []document.Block) {
+				t.Helper()
+
+				header, body := got[0].Content[0].Content, got[0].Content[1].Content
+
+				assert.Equal(t, document.BlockNodeTableHeader, header[0].Type)
+				assert.Equal(t, document.BlockNodeTableCell, body[0].Type)
+				assert.Equal(t, "right", header[0].Attrs[document.AttrAlign])
+				assert.Equal(t, "right", body[0].Attrs[document.AttrAlign])
+				assert.NotContains(t, body[1].Attrs, document.AttrAlign)
+				assert.Equal(t, document.BlockNodeParagraph, body[0].Content[0].Type)
+				assert.Equal(t, "9100", body[0].Content[0].Content[0].Text)
+			},
+		},
+		"Table rows grouped in thead and tbody": {
+			Markup: "<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>",
+			Result: "<table>\n  <tr>\n    <th>a</th>\n  </tr>\n  <tr>\n    <td>1</td>\n  </tr>\n</table>\n",
+		},
 		"Entry with a kept p keeps it nested": {
 			Markup: `<li id="li1">One<p id="p1">Plain</p></li>`,
 			Stored: root,
@@ -434,6 +509,48 @@ func Test_Build(t *testing.T) {
 			Markup: `<li id="li1">One</li><p id="li1p">x</p>`,
 			Stored: root,
 			Err:    errors.New(`id "li1p" is kept twice: by its own element and as part of another one; leave it out of one of them`),
+		},
+		"Table without rows":      {Markup: "<table></table>", Err: errors.New("line 1: <table> holds a <tr> of <th> header cells, then any number of <tr> of <td> cells")},
+		"Text in a table":         {Markup: "<table>x</table>", Err: errors.New("line 1: text in <table> has to sit in a <tr>")},
+		"Table of the wrong rows": {Markup: "<table><p>x</p></table>", Err: errors.New("line 1: <table> holds only <tr>, not <p>")},
+		"Text in a tbody":         {Markup: "<table><tbody>x</tbody></table>", Err: errors.New("line 1: text in <tbody> has to sit in a <tr>")},
+		"Tbody of the wrong rows": {Markup: "<table><tbody><p>x</p></tbody></table>", Err: errors.New("line 1: <tbody> holds only <tr>, not <p>")},
+		"Text in a row":           {Markup: "<table><tr>x</tr></table>", Err: errors.New("line 1: text in <tr> has to sit in a <th>")},
+		"Row without cells":       {Markup: "<table><tr></tr></table>", Err: errors.New("line 1: a <tr> holds at least one <th>")},
+		"Body cell in the header row": {
+			Markup: "<table><tr><td>a</td></tr></table>",
+			Err:    errors.New("line 1: the first <tr> is the header row, so it holds <th>, not <td>"),
+		},
+		"Header cell in a body row": {
+			Markup: "<table><tr><th>a</th></tr><tr><th>b</th></tr></table>",
+			Err:    errors.New("line 1: only the first <tr> holds <th>, so this one holds <td>, not <th>"),
+		},
+		"Row narrower than the header row": {
+			Markup: "<table><tr><th>a</th><th>b</th></tr><tr><td>1</td></tr></table>",
+			Err:    errors.New("line 1: a <tr> holds as many cells as the header row, 2, not 1"),
+		},
+		"Alignment on a body cell": {
+			Markup: `<table><tr><th>a</th></tr><tr><td align="right">1</td></tr></table>`,
+			Err:    errors.New("line 1: a <td> takes the alignment of the <th> at the top of its column; set align there"),
+		},
+		"Alignment the editor lacks": {
+			Markup: `<table><tr><th align="justify">a</th></tr></table>`,
+			Err:    errors.New(`line 1: align is left, center, right, not "justify"`),
+		},
+		"Block inside a cell": {Markup: "<table><tr><th><p>a</p></th></tr></table>", Err: assert.AnError},
+		"Row with an unknown id": {
+			Markup: `<table><tr id="nope"><th>a</th></tr></table>`,
+			Stored: root,
+			Err:    errors.New(`line 1: id "nope" is not a block this write can keep; leave id out for a new block`),
+		},
+		"Cell with an unknown id": {
+			Markup: `<table><tr><th id="nope">a</th></tr></table>`,
+			Stored: root,
+			Err:    errors.New(`line 1: id "nope" is not a block this write can keep; leave id out for a new block`),
+		},
+		"Row outside a table": {
+			Markup: "<tr><td>a</td></tr>",
+			Err:    errors.New("line 1: <tr> belongs inside a <table>; to change one, send the whole <table> to replace_blocks"),
 		},
 		"Side outside a split doc": {Markup: "<left></left>", Err: errors.New("line 1: <left> belongs inside <split_doc>")},
 		"Param outside params":     {Markup: `<param name="a"/>`, Err: errors.New("line 1: <param> belongs inside <params>; to add one, send the whole <params> to replace_blocks")},
