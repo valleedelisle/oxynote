@@ -75,6 +75,25 @@ describe("<TableHandles>", { concurrent: false }, () => {
 		expect(shouldShow(at0(wrapper), target)).toBe(false)
 	})
 
+	it("hides the shown handles once the document turns read-only", async ({
+		expect,
+	}) => {
+		const target = makeTableEditor()
+		target.commands.setTextSelection(cellTextPos(target.state.doc, 0, 1, 1))
+		const wrapper = await mountHandles(target)
+		shouldShow(at0(wrapper), target)
+		const dispatch = vi.spyOn(target.view, "dispatch")
+
+		useEditorMeta().setEditable(false)
+		await nextTick()
+
+		expect(dispatch).toHaveBeenCalledTimes(1)
+		expect(dispatch.mock.calls[0]?.[0].getMeta("tableColumnHandle")).toBe(
+			"hide",
+		)
+		expect(dispatch.mock.calls[0]?.[0].getMeta("tableRowHandle")).toBe("hide")
+	})
+
 	it("hides the handles while a draft's diff is shown", async ({ expect }) => {
 		useEditorStore().setReviewableDiffActive(true)
 		const target = makeTableEditor()

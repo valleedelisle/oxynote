@@ -52,6 +52,18 @@ useEventListener(document, "scroll", repositionHandles, {
 	passive: true,
 })
 
+// the handles follow the selection, so a document that turns read-only
+// while the cursor sits in a table hides them at once
+watch(isReadOnlyOrDiff, (readOnly) => {
+	if (readOnly) {
+		props.editor.view.dispatch(
+			props.editor.state.tr
+				.setMeta(COLUMN_HANDLE_KEY, "hide")
+				.setMeta(ROW_HANDLE_KEY, "hide"),
+		)
+	}
+})
+
 // shouldShow shows the handles while the cursor sits in a table of an
 // editable document
 function shouldShow({ state }: { state: EditorState }): boolean {
