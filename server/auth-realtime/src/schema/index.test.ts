@@ -25,6 +25,8 @@ import { MermaidBlock } from "./mermaid.js"
 import { MetricBlock } from "./metric.js"
 import { BlockGrid, MetricGrid } from "./grid.js"
 import { LogBlock } from "./log.js"
+import { Table, TableRow } from "@tiptap/extension-table"
+import { TableCell, TableHeader } from "./table.js"
 import { schema, transformer } from "../ydocument.js"
 
 interface PMNode {
@@ -130,6 +132,27 @@ function titledCodeBlock(uid: string): PMNode {
 	}
 }
 
+function tableRow(
+	uid: string,
+	cellType: "tableHeader" | "tableCell",
+	cells: [string, string | null][],
+): PMNode {
+	return {
+		type: "tableRow",
+		attrs: { uid },
+		content: cells.map(([text, align], index) => ({
+			type: cellType,
+			attrs: {
+				uid: `${uid}-c${String(index)}`,
+				colspan: 1,
+				rowspan: 1,
+				...(align ? { align } : {}),
+			},
+			content: [paragraph(`${uid}-p${String(index)}`, text)],
+		})),
+	}
+}
+
 describe("getEditorExtensions", () => {
 	it("gives every extension a unique name", ({ expect }) => {
 		const names = getEditorExtensions().map((e) => e.name)
@@ -166,6 +189,10 @@ describe("getEditorExtensions", () => {
 			name: "parameter list",
 			input: "splitDocumentationParameterList",
 		},
+		{ name: "table", input: "table" },
+		{ name: "table row", input: "tableRow" },
+		{ name: "table header cell", input: "tableHeader" },
+		{ name: "table cell", input: "tableCell" },
 	])("gives the $name block a uid", ({ input }, { expect }) => {
 		const uid = getEditorExtensions().find(
 			(e) => e.name === "uniqueID",
@@ -348,6 +375,29 @@ describe("editor schema", () => {
 			expect(result.content?.[0]?.content?.[0]?.text).toBe(
 				"Page the on-call",
 			)
+		})
+
+		// a cell's spans are not null by default, so they come back filled
+		// in, while an unset alignment stays out
+		it("keeps a table's rows, cells and column alignment", ({
+			expect,
+		}) => {
+			const input: PMNode = {
+				type: "table",
+				attrs: { uid: "t1" },
+				content: [
+					tableRow("t1-r0", "tableHeader", [
+						["Exporter", null],
+						["Port", "right"],
+					]),
+					tableRow("t1-r1", "tableCell", [
+						["node_exporter", null],
+						["9100", "right"],
+					]),
+				],
+			}
+
+			expect(roundTrip(input)).toEqual(input)
 		})
 
 		it("keeps a log block's attributes", ({ expect }) => {
@@ -781,6 +831,10 @@ describe("editor schema placement", () => {
 			expected: true,
 		},
 		{ name: "mermaidBlock", input: "mermaidBlock", expected: true },
+		{ name: "table", input: "table", expected: true },
+		{ name: "tableRow", input: "tableRow", expected: false },
+		{ name: "tableHeader", input: "tableHeader", expected: false },
+		{ name: "tableCell", input: "tableCell", expected: false },
 	])(
 		"decides whether $name sits at the document root",
 		({ input, expected }, { expect }) => {
@@ -795,6 +849,29 @@ describe("editor schema placement", () => {
 					),
 				),
 			).toBe(expected)
+		},
+	)
+
+	// a Markdown cell holds one line of text, so the web editor gives a
+	// cell exactly one paragraph. Edits are checked against this schema,
+	// so it has to refuse a second paragraph too.
+	it.for([
+		{ name: "tableHeader", input: "tableHeader" },
+		{ name: "tableCell", input: "tableCell" },
+	])(
+		"lets a $name hold exactly one paragraph",
+		({ input }, { expect }) => {
+			const paragraphType = schema.nodes.paragraph
+			const one =
+				paragraphType &&
+				schema.nodes[input]?.contentMatch.matchType(
+					paragraphType,
+				)
+
+			expect(one?.validEnd).toBe(true)
+			expect(
+				paragraphType && one?.matchType(paragraphType),
+			).toBeNull()
 		},
 	)
 
@@ -977,6 +1054,14 @@ describe("schema html contract", () => {
 		{ name: "mermaid", input: MermaidBlock, expected: "pre" },
 		{ name: "code", input: CodeBlock, expected: "pre" },
 		{ name: "callout", input: CalloutBlock, expected: "div" },
+		{ name: "table", input: Table, expected: "table" },
+		{ name: "table row", input: TableRow, expected: "tr" },
+		{
+			name: "table header cell",
+			input: TableHeader,
+			expected: "th",
+		},
+		{ name: "table cell", input: TableCell, expected: "td" },
 	])(
 		"renders the $name block as a $expected element",
 		({ input, expected }, { expect }) => {

@@ -10,6 +10,7 @@ import Italic from "@tiptap/extension-italic"
 import Link from "@tiptap/extension-link"
 import Strike from "@tiptap/extension-strike"
 import Underline from "@tiptap/extension-underline"
+import { Table, TableRow } from "@tiptap/extension-table"
 import UniqueID from "@tiptap/extension-unique-id"
 import {
 	TaskItem,
@@ -31,6 +32,7 @@ import { LogBlock } from "./log.js"
 import { ImageBlock } from "./image.js"
 import { FileBlock } from "./file.js"
 import { FigmaBlock } from "./figma.js"
+import { TableCell, TableHeader } from "./table.js"
 import { CodeBlock, CodeBlockTitle, TitledCodeBlock } from "./code-block.js"
 import {
 	SplitDocumentation,
@@ -90,6 +92,10 @@ const contentExtensionsWithIDs: Extensions = [
 	ParameterListItemHeader,
 	ParameterListItemHeaderType,
 	ParameterListItemHeaderTitle,
+	Table,
+	TableRow,
+	TableHeader,
+	TableCell,
 ]
 
 /**
